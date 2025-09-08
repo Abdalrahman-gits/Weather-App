@@ -1,25 +1,29 @@
-import logo from './logo.svg';
-import './App.css';
+import Logo from "./components/Logo";
+import Weather from "./components/Weather";
+import Loader from "./components/Loader";
+import InputLocation from "./components/InputLocation";
+import { useFetchWeather } from "./custom-hooks/useFetchWeather";
+import { useLocalStorage } from "./custom-hooks/useLocalStorage";
 
-function App() {
+export default function App() {
+  const [location, setLocation] = useLocalStorage("location");
+  const { weather, isLoading, countryDetails } = useFetchWeather(location);
+
+  function handleChangeLocation(e) {
+    setLocation(e.target.value);
+  }
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div className="app">
+      <Logo />
+      <InputLocation
+        location={location}
+        onChangeLocation={handleChangeLocation}
+      />
+      {isLoading && <Loader />}
+      {!isLoading && weather?.weathercode && (
+        <Weather weather={weather} countryDetails={countryDetails} />
+      )}
     </div>
   );
 }
-
-export default App;
